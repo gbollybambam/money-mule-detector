@@ -11,8 +11,8 @@ Sources in brackets. Verify the starred terms on Day 2.
 7. **Placement:** Stage 1. Illegal money enters the financial system. [IBM paper 3.3]
 8. **Layering:** Stage 2. Money moves through many accounts to hide its origin. [IBM paper 3.3]
 9. **Integration:** Stage 3. The money is spent or used so it looks legitimate. [IBM paper 3.3]
-10. **Smurfing*:** Splitting money into many small amounts, often across many people or accounts.
-11. **Structuring*:** Splitting amounts to stay under a reporting limit. Related to smurfing but not the same.
+10. **Smurfing:** Splitting money into many small amounts, often across many people or accounts.
+11. **Structuring:** Splitting amounts to stay under a reporting limit. Related to smurfing but not the same.
 12. **Transaction graph:** Accounts are nodes. Transfers are directed edges. [IBM paper 1]
 13. **Directed multigraph:** A graph where two accounts can have many transfers between them, each with a direction. [IBM paper 1]
 14. **Fan-out:** One account sends money to at least 2 different accounts. [IBM paper 3.2]

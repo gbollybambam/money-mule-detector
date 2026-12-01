@@ -52,3 +52,32 @@
 - **Why:** Making the integrating developer the primary user keeps the core product focused on a clean, reusable risk API that multiple apps can call to enforce allow, step-up, or hold decisions inline. At the same time, including clear reason codes and a ring graph view helps analysts understand why a transaction or cluster was flagged rather than treating the score as a black box. Starting with one clear primary persona helps me stay focused within my solo build timeline. [opinion]
 - **What would change my mind:** If during prototyping I find that graph-level ring inspection and analyst review workflows are far more compelling or easier to demonstrate clearly than inline API integration across two demo apps, I would flip the primary focus to the fraud analyst. [opinion]
 - **Date:** 2026-11-26
+
+## D5: Two separate experiments and postponed Elliptic
+- **Question:** Which datasets will I use, and why postpone Elliptic?
+- **Choice:** Run two separate experiments—Experiment A on IBM AML-Data (`HI-Small_Trans.csv`) alone (rules vs. graph features vs. model, no invented columns) and Experiment B on my own generator (Nigerian signals plus the `allow` / `step-up` / `hold` decision engine with honest cases and noise); postpone Elliptic. [opinion]
+- **Why:** Keeping IBM data separate preserves an uncontaminated public benchmark and avoids `CDLA-Sharing-1.0` share-alike obligations on modified data (`Additions` vs. `Results` in Sec 1 & Sec 3.1). Elliptic is a Bitcoin transaction graph with pre-computed anonymous features, so adding it now would slow down my core fiat mule-ring build. [verified]
+- **Data note:** `HI-Small_Trans.csv` is not sorted by timestamp in row order, so I must sort by `Timestamp` before any time split. [verified]
+- **What would change my mind:** If I need a second public benchmark to test transferability across distinct graph topologies after the core API works, I would revisit Elliptic. [opinion]
+- **Date:** 2026-11-30
+
+## D6: Top 5 gaps and my edge against Mule-Hunt
+- **Question:** What are the top 5 gaps in existing work, and what is my edge over `Mule-Hunt`?
+- **Choice:** Top 5 gaps: (1) missing Nigerian regulatory/identity context (BVN/NIN linkage, device binding, new-account caps) and live payment gating (note: `Sentinel` models shared devices, so the gap is Nigerian context and live gating rather than device sharing alone); (2) no inline `allow` / `step-up` / `hold` API decisions with reason codes; (3) missing licenses and real tests in several repos (`Sentinel`, `mm-backend`); (4) uncalibrated or overly optimistic metrics on synthetic/imbalanced data; (5) heavy multi-service or GNN setups that are hard to explain or integrate across apps. [opinion]
+- **Why:** `Mule-Hunt` already has honest metrics, ring-aware splits, tests, an MIT license, an API, and a dashboard, so my edge cannot just be having an API and metrics. My edge is Nigerian signals and rules, inline `allow` / `step-up` / `hold` decisions with reason codes, a generic API other apps can call, and a lean design I can explain end to end. [opinion]
+- **What would change my mind:** Benchmark evidence showing that a heavier model or different API contract clearly outperforms a lean explainable pipeline. [opinion]
+- **Date:** 2026-11-30
+
+## D7: Reuse vs. build myself (with license rule)
+- **Question:** What will I reuse, and what will I build myself?
+- **Choice:** Reuse `NetworkX`, `scikit-learn`, `FastAPI`, `PostgreSQL`, public datasets (`IBM AML-Data`), and evaluation concepts like ring-aware splits; build the feature pipeline, decision policy, API contract, synthetic generator, tests, and dashboard myself. [opinion]
+- **Why:** Reusing battle-tested libraries saves time on standard plumbing while keeping core risk logic, explanations, and system design under my direct control. I will not copy code from unlicensed repos (`Sentinel`, `mm-backend`), and if I reuse any code from `Mule-Hunt` (MIT), I will keep its copyright and license notice. [opinion]
+- **What would change my mind:** Finding an MIT/Apache-licensed helper that solves a narrow subproblem cleaner and safer than a custom implementation. [opinion]
+- **Date:** 2026-11-30
+
+## D8: Honesty checklist for synthetic data
+- **Question:** How will I stay honest about synthetic data?
+- **Choice:** Enforce a testable checklist: (1) no special fixed amount for mule transfers (my `Mule-Hunt` teardown showed a fixed `₹9,999` amount pushed edge AUC near `1.0`); (2) include honest shared-device cases (families, POS agents) and noise on normal accounts; (3) evaluate with both a ring-aware split and a time split; (4) report precision, recall, and `PR-AUC` (`AUC-PR`) as primary metrics, with `ROC-AUC` only as secondary context; (5) show ablation results with and without identity/device signals; (6) state clearly in `README.md` that Experiment B uses synthetic data with no real-world accuracy claim. [opinion]
+- **Why:** Synthetic generators easily leak planted labels through unrealistic shortcuts or inflate metrics under heavy class imbalance. Following a strict checklist keeps benchmark claims credible and reproducible. [opinion]
+- **What would change my mind:** Access to anonymized institutional transaction data with verified ground truth. [opinion]
+- **Date:** 2026-11-30
