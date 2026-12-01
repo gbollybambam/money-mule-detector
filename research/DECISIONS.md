@@ -81,3 +81,7 @@
 - **Why:** Synthetic generators easily leak planted labels through unrealistic shortcuts or inflate metrics under heavy class imbalance. Following a strict checklist keeps benchmark claims credible and reproducible. [opinion]
 - **What would change my mind:** Access to anonymized institutional transaction data with verified ground truth. [opinion]
 - **Date:** 2026-11-30
+## Idea note (2026-12-01): pluggable scorer
+- **Idea:** The scoring model is one swappable step. The platform keeps the graph features, decision engine, API, and dashboard. My model is the default; others can plug in theirs through a defined contract.
+- **Effect on earlier decisions:** None are changed. It fits D3 and D4, adds a possible gap to D6, and will be decided in Day 3 (D9b and D12).
+- **Status:** Open. Not adopted yet.
