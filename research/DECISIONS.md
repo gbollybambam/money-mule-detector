@@ -81,6 +81,56 @@
 - **Why:** Synthetic generators easily leak planted labels through unrealistic shortcuts or inflate metrics under heavy class imbalance. Following a strict checklist keeps benchmark claims credible and reproducible. [opinion]
 - **What would change my mind:** Access to anonymized institutional transaction data with verified ground truth. [opinion]
 - **Date:** 2026-11-30
+
+## D9: Detection ladder levels
+- Question: Which ladder levels will I build for `money-mule-detector`?
+- Choice: Build a three-level detection ladder—(1) deterministic rules, (2) graph and context features, and (3) a gradient boosting tabular model—rather than starting with heavy graph neural networks or network embeddings. [opinion]
+- Why: Rules and graph/context features give fast, transparent reason codes and clear baselines, while gradient boosting captures non-linear feature interactions on tabular features without adding heavy deep-graph training complexity before the core API works. [opinion]
+- What would change my mind: If the core API, rules, features, and gradient boosting baseline are complete and a specific benchmark or post-MVP experiment shows deeper graph models are needed, I would revisit them then. [opinion]
+- Date: 2026-12-02
+
+## D9b: Pluggable scorer scope and boundaries
+- Question: Should the detector support pluggable scorers (`yes` or `no`), and how far should that pluggability go in v0?
+- Choice: **Yes**—use the Strategy pattern behind a `Scorer` port (`name`, `version`, `score(event, features)`), scoped to **swappable scoring/model strategies** (default baseline/model scorer vs. alternative/custom scorers or future marketplace models), while keeping **core safety & decision enforcement** (`hold` -> `step-up` -> `allow` priority order, threshold calibration from the validation set, input validation, and reason-code formatting) inside the core decision engine rather than handing full decision authority to untrusted external plugins. [opinion]
+- Why: Allowing pluggable scorers lets developers use the default model or swap in stronger models without rewriting the API or ports-and-adapters core, while keeping priority rules and validation outside untrusted plugins protects safety, consistency, and model-artifact security. [opinion]
+- What would change my mind: If a future model marketplace requires custom post-processing or marketplace-specific metadata contracts, I would extend the scorer output contract cleanly while keeping core `hold` -> `step-up` -> `allow` safety guarantees intact. [opinion]
+- Date: 2026-12-03
+
+## D10: Baseline success bar and evaluation protocol
+- Question: What are the exact evaluation metric, data split, and baseline score our detector must beat?
+- Choice: Use `PR-AUC` (`average_precision_score`) as the primary evaluation metric (alongside precision and recall at validation-tuned thresholds rather than raw accuracy), evaluate on `HI-Small_Trans.csv` sorted by `Timestamp` and split `60%` train / `20%` validation / `20%` test chronologically, and beat the two-column (`Amount Paid`, `Payment Format`) `HistGradientBoostingClassifier` baseline (`PR-AUC ~0.02293`, `0.022925844076248474`; `precision = 0.0`, `recall = 0.0` at default `0.5` threshold on the validation slice). [verified]
+- Why: Raw accuracy (~99.89% when always predicting non-laundering) is misleading under severe class imbalance, chronological splitting prevents future leakage, and recording the exact two-column baseline gives a concrete benchmark to measure gains from graph features, context signals, and model upgrades. [verified]
+- What would change my mind: If an audit uncovers a bug in the timestamp sort, label mapping, or baseline pipeline—or if we add a separate ring-aware / synthetic evaluation suite alongside it—I would update the recorded baseline and log the revision explicitly. [opinion]
+- Date: 2026-12-02
+
+## D11: Action triggers and threshold calibration
+- Question: What triggers each action (`allow`, `step-up`, `hold`), and where do score thresholds come from?
+- Choice: Evaluate in risk priority order (`hold` -> `step-up` -> `allow`) and collect all matching reason codes. Trigger `hold` on high-severity mule rules or model score >= `T_hold`; trigger `step-up` (if not held) on moderate risk rules or `T_step_up <= score < T_hold`; default to `allow` otherwise. Choose `T_step_up` and `T_hold` on the validation set only, never on the test set. [opinion]
+- Why: High-risk mule rings should not be overridden by low-risk defaults or stopped at the first rule before collecting full reason codes, and tuning thresholds on the validation set preserves an uncontaminated test evaluation. [opinion]
+- What would change my mind: If live/simulated operational feedback shows that specific hard rules or threshold trade-offs create excessive friction on legitimate users or miss key mule patterns, I would re-tune on the validation set (and log the change). [opinion]
+- Date: 2026-12-02
+
+## D12: API contract v0 and second-app integration
+- Question: What is the v0 API contract for single-transaction risk evaluation, and how does a second application call it?
+- Choice: Expose a synchronous HTTP JSON endpoint (`POST /v0/risk/evaluate`) over HTTPS using FastAPI/Pydantic request and response models, authenticated via API key / bearer token and supporting an `idempotency_key` header or body field. A second application (such as a payment gateway, checkout/transfer service, or bank app) sends a `POST` request with `event` (transaction fields) and optional `context` (device, IP, account age, BVN/NIN verification flags), and receives a JSON response containing `decision` (`"allow" | "step-up" | "hold"`), `score` (`0.0`–`1.0`), `reasons`, `ring_id` (string or `null`), and `scorer` metadata (`name`, `version`). [opinion]
+- Why: A clean JSON request/response contract with idempotency and explicit `decision` + `reasons` + `ring_id` makes integration straightforward for external apps while keeping graph/context extraction and decision enforcement decoupled from the caller's internal schema. [opinion]
+- What would change my mind: If integrating apps require batch throughput or asynchronous webhook callbacks for slow graph/external lookups, I would add a batch or async job endpoint alongside `POST /v0/risk/evaluate` rather than breaking v0. [opinion]
+- Date: 2026-12-03
+
+## D13: Stack and architecture for v0
+- Question: Which graph/storage stack and feature-computation strategy should power the v0 money-mule risk API, and how do they compare to adding Neo4j?
+- Choice: Choose **Option A (PostgreSQL + NetworkX)** behind a **ports-and-adapters** architecture with a **pluggable `Scorer` strategy**, using a **hybrid feature strategy** of **periodic batch precomputed baselines** plus **bounded recent rolling-window graph slices** (never scanning the full multi-million-row graph per request), rather than **Option B (adding Neo4j)** in v0. [opinion]
+- Why: Option A avoids two-database synchronization overhead, extra memory/hosting costs, and early operational complexity for a solo build, while bounded rolling windows + batch snapshots keep latency fast and capture recent pass-through and burst behavior without full-dataset recomputation on every call. [opinion]
+- What would change my mind: If real-world query patterns or multi-hop traversal requirements outgrow bounded in-memory NetworkX slices and batch Postgres snapshots—or if a live shared graph database becomes operationally necessary—I would implement a Neo4j graph-store adapter behind the existing port and benchmark it against Option A. [opinion]
+- Date: 2026-12-03
+
+## D14: Privacy, ethics, and system limits (NDPA 2023 alignment)
+- Question: What are the ethical boundaries, privacy safeguards, and operational limits of our money-mule risk API, especially regarding automated `hold` decisions under the Nigeria Data Protection Act (NDPA) 2023?
+- Choice: Treat every automated `hold` decision as an **interim preventive hold routed to mandatory human analyst review**—never a final, unappealable automated lockout—paired with human-readable reason codes (`reasons`) so integrating apps can support human intervention, customer explanation, and contestation (aligned with NDPA 2023 Section 37(3) safeguards and transparency principles). Enforce data minimization (hash/tokenize sensitive identifiers, avoid storing unnecessary PII), exclude sensitive demographic attributes from model features, and document explicit system limits (risk scores indicate statistical/structural risk, not legal proof of crime). [verified]
+- Why: Under NDPA 2023 Section 37, solely automated decisions with significant financial impact (such as holding funds) require safeguards for human intervention, expressing one's view, and contesting the outcome; combining interim holds with mandatory human review, explainable reason codes, and strict feature/data boundaries protects legitimate users from false-positive lockouts while preserving fast fraud prevention. [verified]
+- What would change my mind: If integrating institutional partners or legal/compliance counsel require additional audit trails, retention windows, or formal contest-workflow webhooks in the API contract, I would add dedicated human-review disposition and appeal endpoints to v1. [opinion]
+- Date: 2026-12-03
+
 ## Idea note (2026-12-01): pluggable scorer
 - **Idea:** The scoring model is one swappable step. The platform keeps the graph features, decision engine, API, and dashboard. My model is the default; others can plug in theirs through a defined contract.
 - **Effect on earlier decisions:** None are changed. It fits D3 and D4, adds a possible gap to D6, and will be decided in Day 3 (D9b and D12).
