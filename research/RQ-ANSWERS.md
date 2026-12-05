@@ -19,10 +19,13 @@ Sources & Decisions: IBM paper Sec 3.2, D1.
 
 ## RQ3: What is the Nigerian context (losses, rules, identity, who pays)?
 Answer:
-Digital payment fraud in Nigeria reached ₦52.26 billion in 2024 before dropping 51% to ₦25.85 billion in 2025, with Lagos accounting for 63% of losses and NIBSS aiming for a 30-minute fraud response window. [verified]
-CBN rules enforce single-device binding on mobile banking apps, liveness and BVN/NIN checks at onboarding/reactivation, and a ₦20,000 24-hour cap on new accounts or newly bound devices, while draft APP fraud rules push banks toward faster victim refunds and receiving-bank liability. [verified]
-Because one person legitimately holds multiple accounts under one BVN, shared devices across different people, new-account bursts, and rapid pass-through transfers are stronger mule signals than BVN count alone. [opinion]
-Sources & Decisions: Day 1 notes, Vanguard (2026-01-22), TechCabal (2025-12-02, 2026-03-13), D2.
+Nigerian institutions lost ₦52.26 billion to fraud in 2024. The 2025 figure fell about 51% to ₦25.85 billion. [verified: Vanguard]
+Lagos had over 63% of fraud volume. [check: cases or naira?]
+The CBN wants fraud response in under 30 minutes. [verified: Vanguard]
+2026 rules add liveness and BVN/NIN checks, one active device per mobile profile, and a ₦20,000 cap for 24 hours after app activation. [verified: TechCabal]
+Separately, in 2024 the CBN told NIBSS to debit banks that received fraud proceeds. Draft APP rules (Nov 2025) set refund timelines. [verified: TechCabal]
+One person can hold many accounts under one BVN, so BVN count alone is weak. Shared devices across different people, bursts of new accounts and fast pass-through are stronger signals. [opinion]
+Sources & Decisions: Vanguard (2026-01-22), TechCabal (2025-12-02, 2026-03-13), D2.
 
 ## RQ4: What did AI-enabled fraud change, and what stays detectable at the money level?
 Answer:

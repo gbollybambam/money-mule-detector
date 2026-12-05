@@ -135,3 +135,21 @@
 - **Idea:** The scoring model is one swappable step. The platform keeps the graph features, decision engine, API, and dashboard. My model is the default; others can plug in theirs through a defined contract.
 - **Effect on earlier decisions:** None are changed. It fits D3 and D4, adds a possible gap to D6, and will be decided in Day 3 (D9b and D12).
 - **Status:** Open. Not adopted yet.
+
+---
+
+## D9b Addendum (Day 4 Review — External Scorer Security & Privacy Risks)
+- **SSRF risk:** Allowing the server to call an arbitrary external scorer URL introduces Server-Side Request Forgery (SSRF) if an attacker points the endpoint at internal services or cloud metadata IPs. Any future external scorer URL must be admin-configured via allowlist, require HTTPS, and block private/loopback/link-local IP ranges.
+- **Privacy & cross-border transfer risk:** Sending transaction and device/identity features to a third-party scorer endpoint exposes personal data to an external processor and may constitute a cross-border data transfer restricted under Nigeria's NDPA 2023 Part VIII (Sections 41–43). [unverified — verify exact NDPA Part VIII conditions in official gazette] In v0, no real customer PII leaves the service; any future external scorer integration requires data minimization, strict processor terms, and verified NDPA Part VIII compliance.
+
+## D11 / D14 / README Contract Note (Day 4 Review)
+- **Advisory vs. enforcement boundary (to include in `README.md`):** `money-mule-detector` advises (`allow`, `step-up`, `hold`), and the calling payment app enforces. Because Nigerian instant transfers (`NIP`) settle in seconds, the integrating app must decide how to pause or delay a transfer before settlement when it receives a `hold` or `step-up` response, and route `hold` cases to human analyst review.
+
+## D15: Schedule, Hours Alignment & Scope Cut Order (Day 4 Review)
+- **Context:** My realistic weekly time budget is `10–15` hours/week. The original 7-week draft assumed `15–20` hours/week (~105 hours, or ~160 hours with my 50% buffer), which requires `10–16` weeks without cuts, and Weeks 2 and 3 were overloaded.
+- **Options:**
+  - **Option A (Stretch to 10 weeks):** Keep all original deliverables (external HTTP scorer, second demo app, interactive ring graph view) and extend the build timeline to 10 weeks at `10–15` hours/week.
+  - **Option B (Keep 7 weeks and cut non-core extras):** Keep a tight 7-week build at `10–15` hours/week by cutting non-core items in strict order: (1) drop the external HTTP scorer from v0, (2) replace the full second demo app with a `curl` script and Postman collection calling the live API, and (3) ship a ring-members table in the dashboard first before adding a visual graph canvas.
+- **Decision:** **Option B (7 weeks at 10–15 hours/week with strict cuts).**
+- **Why:** Finishing a smaller, rock-solid core in 7 weeks (rules, graph/context features, gradient boosting, FastAPI + Postgres endpoints, tests, and a clean dashboard) gives me a working, deployed portfolio project sooner without burning out or stalling on nice-to-haves.
+- **Week 2 Checkpoint:** At the end of Week 2, if the feature-based model does not beat my Week 1 rules baseline on validation `PR-AUC`, cut complex graph ambitions and double down on strong tabular/window features and clean API/decision engineering.

@@ -1,39 +1,38 @@
 # Scope
 
 ## Problem (2 sentences)
-Money mules move illicit funds across layers of accounts, shared devices, and fast pass-through transfers before investigators can freeze the trail. Existing fraud tools either rely on rigid rules without graph context or heavy black-box setups that lack Nigerian identity/device signals and clear `allow` / `step-up` / `hold` decisions with reason codes.
+Money mules move stolen money through many accounts, fast. Most tools check one transfer at a time, so they miss the network and Nigerian device/identity signals.
 
 ## Main user (from D4)
-A developer or risk engineer integrating a payment app (such as PayMesh) who needs a real-time risk decision (`allow`, `step-up`, or `hold`), reason codes, optional ring grouping, and a fraud analyst review dashboard without building a custom graph ML pipeline from scratch.
+A developer or risk engineer integrating a payment app (such as PayMesh) who needs an inline `allow`, `step-up`, or `hold` decision, reason codes, optional ring grouping, and an analyst review view.
 
 ## Thesis (from D3, 15 seconds)
-Combining transaction graph features (like local neighborhood density, pass-through speed, and fan-in/fan-out structure) with shared device and identity context (`BVN`/`NIN` context and device binding) catches multi-hop money trails better than isolated transaction checks—and returning `allow`, `step-up`, or `hold` with reason codes behind a simple API makes it practical for real payment apps.
+Combining transaction graph features (2-hop neighborhood density, pass-through speed, fan-in/fan-out structure) with Nigerian device and identity context (`BVN`/`NIN` context and device binding) catches multi-hop money trails better than isolated transfer checks—and an advisory `allow` / `step-up` / `hold` API lets payment apps act before funds vanish.
 
-## In scope, by week (draft, edit it)
-- Week 1: Scorer interface. Rules baseline. Experiment A chronological split. Lock `TARGETS.md` before touching the test set.
-- Week 2: Time-window features. Gradient boosting (`HistGradientBoostingClassifier`). Validation evaluation and ablation.
-- Week 3: Synthetic generator with honest cases and noise. Identity/device signals (`BVN`/`NIN` context, device sharing, new-account/device bursts). Decision engine (`hold` -> `step-up` -> `allow`).
-- Week 4: FastAPI endpoints (`POST /v0/risk/evaluate`, `POST /v0/events`, `POST /v0/decisions/{id}/outcome`, `GET /v0/rings/{id}`). PostgreSQL persistence. Auth, idempotency, and `pytest` suite.
-- Week 5: Fraud analyst dashboard showing candidate ring graph, risk scores, reason codes, and analyst outcome feedback.
-- Week 6: Second demo app and PayMesh integration. Docker setup. At most one external HTTP scorer only if ahead of schedule.
-- Week 7: Live deployment. `README.md` with verified/measured numbers only. Architecture write-up. 2-minute demo video.
+## In scope, by week (Option B — 7 weeks at 10–15 hrs/week; see D15)
+- Week 1: `Scorer` interface. Rules baseline. Experiment A chronological split. Lock `TARGETS.md` before touching the test set.
+- Week 2: Core time-window and 2-hop/pass-through features. `HistGradientBoostingClassifier`. Validation evaluation (**Week 2 checkpoint:** if the feature model does not beat the rules baseline, cut complex graph ambitions).
+- Week 3: Synthetic generator with honest cases (`payroll`, `markets`, `ajo`) and noise. Nigerian identity/device signals. Decision engine (`hold` -> `step-up` -> `allow`).
+- Week 4: FastAPI endpoints (`evaluate`, `events`, `outcome`, `rings`), PostgreSQL storage, auth, idempotency, `pytest` suite, and latency measurement.
+- Week 5: Analyst dashboard starting with a ring-members table, scores, reason codes, and human review outcomes (visual graph view only if time allows).
+- Week 6: PayMesh integration plus a `curl` script and Postman collection for external callers. Docker setup.
+- Week 7: Deploy. `README.md` with verified/measured numbers only (noting the API advises and the calling app enforces). Write-up. 2-minute demo video.
 
 ## Out of scope
-- Deepfake detection, audio/video analysis, or biometric liveness modeling.
-- Graph neural networks (GNNs) or adding Neo4j in v0.
-- Real customer data, live production PII, or unverified claims of legal compliance or real-world accuracy.
-- Open model marketplaces, arbitrary model file uploads, or unverified external model weights.
+- Deepfake detection, graph neural networks (GNNs), Neo4j, real customer data, and model uploads.
+- External HTTP scorer in v0, full separate second demo app, and visual graph canvas if behind schedule (cut per D15).
+- Claims of legal compliance or real-world accuracy.
 
 ## Success metrics (numbers)
-- Experiment A: model `PR-AUC` beating the Week 1 rules baseline on the held-out test set (locked in `TARGETS.md` prior to test evaluation).
-- Recall at `0.1%` and `0.5%` alert rates on validation and test sets.
-- Experiment B: controlled comparison of model performance with vs. without Nigerian device/identity signals (`BVN`/`NIN` context, device sharing, account age).
-- API: measured p95 decision latency for `POST /v0/risk/evaluate` under target: `<= 150 ms` warm (edit to fit your target).
-- Passing `pytest` suite, working live demo + second app integration, and `README.md` reporting only verified/measured figures.
+- Experiment A: model `PR-AUC` vs. my Week 1 rules baseline (locked in `TARGETS.md` before test evaluation).
+- Recall at `0.1%` and `0.5%` alert rates on validation and test splits.
+- Experiment B: controlled comparison with and without Nigerian identity/device signals.
+- API: decision time for one request — **measure in Week 4, then set the target** (a rolling-window query plus model call needs real measurement first).
+- Passing `pytest` suite, live demo link, and `README.md` with real measured numbers.
 
 ## Time budget
-Hours per week I can truly give: `10–15` hours (edit to your realistic weekly hours, including low-power/phone fallback days).
-Buffer: add 50% to every estimate (for example, a 4-hour task is budgeted at 6 hours).
+Hours per week I can truly give: `10–15` hours/week over 7 weeks (Option B in D15).
+Buffer: add 50% to every task estimate and enforce the D15 cut order if tasks slip.
 
 ## Risks
 See `research/RISKS.md`.
