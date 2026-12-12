@@ -1,9 +1,12 @@
-# Targets (locked before I look at the test set)
+# Validation targets (locked before any test-set evaluation)
 
-Fill these at the end of Week 1. Commit this file BEFORE running any test-set evaluation.
-The commit time is my proof I did not move the goalposts.
+These validation goals are set before any test-set evaluation. Commit this file before
+running or reporting test-set metrics.
 
-- Rules baseline PR-AUC (validation): `[fill after Week 1 rules run]`
-- Target for model PR-AUC (test), and how I chose it: `[fill after Week 1 validation — set a clear lift over the two-column 0.0229 floor and rules baseline]`
-- Recall at 0.1% alert rate, baseline and target: `baseline: [fill] | target: [fill]`
-- Recall at 0.5% alert rate, baseline and target: `baseline: [fill] | target: [fill]`
+- Validation baselines:
+  - Rules: PR-AUC `0.001087`; recall at 0.1% alerts `0.093%`; recall at 0.5% alerts `0.278%`.
+  - Two-column model: PR-AUC `0.023453`; recall at 0.1% alerts `4.903%`; recall at 0.5% alerts `18.039%`.
+- Validation targets for a future model:
+  - PR-AUC: `>= 0.025`, a lift over the two-column model baseline.
+  - Recall at 0.1% alert rate: `>= 5.5%`, above the two-column model baseline.
+  - Recall at 0.5% alert rate: `>= 20%`, above the two-column model baseline.

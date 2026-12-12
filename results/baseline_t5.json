@@ -1,0 +1,28 @@
+{
+  "models": {
+    "rules_baseline": {
+      "train": {
+        "pr_auc": 0.0008605118484629547,
+        "recall_at_0_1_percent_alert_rate": 0.0017398869073510222,
+        "recall_at_0_5_percent_alert_rate": 0.010004349717268378
+      },
+      "validation": {
+        "pr_auc": 0.0010873722046870755,
+        "recall_at_0_1_percent_alert_rate": 0.0009250693802035153,
+        "recall_at_0_5_percent_alert_rate": 0.0027752081406105457
+      }
+    },
+    "two_column_model": {
+      "train": {
+        "pr_auc": 0.013364777872510381,
+        "recall_at_0_1_percent_alert_rate": 0.030448020878642887,
+        "recall_at_0_5_percent_alert_rate": 0.13571117877337974
+      },
+      "validation": {
+        "pr_auc": 0.02345258367113461,
+        "recall_at_0_1_percent_alert_rate": 0.04902867715078631,
+        "recall_at_0_5_percent_alert_rate": 0.18038852913968548
+      }
+    }
+  }
+}
