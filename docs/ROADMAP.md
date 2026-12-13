@@ -1,0 +1,75 @@
+# Roadmap: 10 weeks
+
+Plan: 10 weeks at about 12 hours a week. These estimates are guesses.
+After Week 1, measure my real speed and fix this plan. Log the change in research/DECISIONS.md (D15).
+Detailed task lists are written one week at a time (Week 1 is in docs/WEEK1.md).
+
+## Week 1: Measuring stick and baseline
+- Have at the end: CI, data loader, time split, metrics, Scorer interface, rules baseline, TARGETS.md locked.
+- Why: without a trusted baseline, no result means anything.
+- Hard part: no future leakage.
+- Tag: v0.1.0
+
+## Week 2: Features and model (Experiment A, IBM data)
+- Have at the end: time-window features, a gradient boosting scorer, a report comparing it to the rules baseline. The test split is run once, at the end.
+- Gate: the model must beat the rules baseline on validation. If it does not, diagnose before moving on.
+- Hard part: computing features on 5M rows. Using the same feature code for training and live scoring.
+- Tag: v0.2.0
+
+## Week 3: Generator and Nigerian signals (Experiment B)
+- Have at the end: a synthetic data generator with planted rings, honest shared-device cases (families, agents), noise and random amounts. A with-and-without comparison for the identity signals.
+- Gate: if the signals do not help, say so and drop the claim.
+- Hard part: not making the answer too easy.
+- Tag: v0.3.0
+
+## Week 4: Decision engine and live scoring path
+- Have at the end: allow / step_up / hold with reason codes. Thresholds chosen from validation. A way to compute features for one new transaction from recent history.
+- Hard part: a live request must produce the same features that training used.
+
+## Week 5: API v0 core
+- Have at the end: POST /v0/risk/evaluate with auth, idempotency, Stripe-style errors, Request-Id, version header, OpenAPI docs and Postgres storage. Tests for idempotency replay and conflict.
+- Tag: v0.4.0
+
+## Week 6: API completion and Docker
+- Have at the end: event ingest and CSV backfill, analyst outcome feedback, ring lookup, Docker compose (API and Postgres). Measured latency, and a real latency target.
+
+## Week 7: Analyst dashboard
+- Have at the end: alert list, decision detail page with reasons, ring view (members table first, graph second), outcome buttons.
+- Tag: v0.5.0
+
+## Week 8: Integrations
+- Have at the end: one demo app (and PayMesh if time allows) calling the API and handling all three decisions. An external HTTP scorer only if on schedule.
+- Hard part: the API advises, the calling app enforces. Say this clearly.
+- Feature freeze at the end of this week.
+
+## Week 9: Hardening and honesty
+- Have at the end: README with real numbers and limits, architecture diagram, security checks (pip-audit, no secrets in git), NDPA note, changelog, live deploy.
+- Rule: no new features this week.
+
+## Week 10: Ship and share
+- Have at the end: live demo link, 2-minute video, short write-up of what worked and what failed, LinkedIn post, cold emails that include the project link.
+- Tag: v1.0.0
+
+## Checkpoints
+- End of Week 2: model beats rules, or narrow the idea.
+- End of Week 3: identity signals show real lift, or drop that claim.
+- End of Week 5: a curl request works against a running API.
+- End of Week 8: feature freeze.
+
+## If I fall behind, cut in this order
+1. The external HTTP scorer.
+2. The PayMesh integration. Keep one demo app.
+3. The ring graph. Keep the members table.
+4. Cycle detection with NetworkX.
+5. Extra polish on the generator.
+
+Never cut: honest metrics, the leakage and idempotency tests, the README limits.
+
+## Be visible early
+- After Week 2: post the real numbers.
+- After Week 5: post a working API demo.
+- Keep sending applications the whole time. Do not wait for Week 10.
+
+## Progress
+- [x] Week 1   - [ ] Week 2   - [ ] Week 3   - [ ] Week 4   - [ ] Week 5
+- [ ] Week 6   - [ ] Week 7   - [ ] Week 8   - [ ] Week 9   - [ ] Week 10
