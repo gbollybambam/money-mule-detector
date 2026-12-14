@@ -1,0 +1,47 @@
+# Week 2 Engineering Note — Money Mule Detector
+
+## 1. Context & Problem Scope
+W2-T0 updates the Week 1 baseline report with per-split prevalence and lift, replaces the three-level volume-rule score with a graded score, and measures the `Scorer` contract on one million rows.
+
+- **Evaluation boundary:** Baseline calculations use only the supplied `train` and `validation` split inputs. The sealed `test` split was not evaluated.
+- **Data boundary:** The source CSV was loaded through the existing transaction loader and chronological splitter. Only train and validation were evaluated; no test metrics were computed or reported. The raw file was not edited, copied, or committed.
+
+## 2. Architecture & Key Design Choices
+
+### Continuous Volume-Rules Score
+- **Code & tests:** [`src/mule_detector/rules.py`](../src/mule_detector/rules.py), [`tests/test_rules.py`](../tests/test_rules.py).
+- **Count mapping:** Each sender and receiver count is divided by its train-fitted threshold and capped at `1.0`; the two components are averaged.
+- **Zero threshold:** A zero count maps to `0.0`; a positive count maps to `1.0`.
+- **Time boundary:** Existing prior-only 24-hour counts remain unchanged: the exact `T - 24h` boundary is included, while same-time and future rows are excluded.
+
+### Baseline Metrics
+- **Code, tests & artifact:** [`src/mule_detector/baseline.py`](../src/mule_detector/baseline.py), [`tests/test_baseline.py`](../tests/test_baseline.py), and [`results/baseline_t5.json`](../results/baseline_t5.json).
+- **Per-split metrics:** The evaluator derives prevalence from each split's labels and reports PR-AUC lift (`PR-AUC / prevalence`) and recall lift (`recall / alert rate`) alongside PR-AUC and recalls at 0.1% and 0.5% alert rates.
+- **Undefined values:** Zero-positive splits retain zero prevalence; undefined PR-AUC, recall, and lift serialize as JSON `null`.
+- **Artifact status:** [`results/baseline_t5.json`](../results/baseline_t5.json) was regenerated from the actual train and validation splits and contains no test results.
+
+## 3. Baseline Snapshot (Train & Validation Only)
+
+The rules rows below use the continuous count score. Lift values are ratios to the split prevalence (PR-AUC) or alert rate (recall).
+
+| Baseline | Split | Prevalence | PR-AUC | PR-AUC Lift | Recall @ 0.1% | Recall Lift @ 0.1% | Recall @ 0.5% | Recall Lift @ 0.5% |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| Rules (continuous) | Train | `0.075446%` | `0.000912` | `1.209x` | `0.174%` | `1.740x` | `1.174%` | `2.349x` |
+| Rules (continuous) | Validation | `0.106443%` | `0.001021` | `0.959x` | `0.093%` | `0.925x` | `0.278%` | `0.555x` |
+| Two-column model | Train | `0.075446%` | `0.013365` | `17.714x` | `3.045%` | `30.448x` | `13.571%` | `27.142x` |
+| Two-column model | Validation | `0.106443%` | `0.023453` | `22.033x` | `4.903%` | `49.029x` | `18.039%` | `36.078x` |
+
+**Three-line validation verdict:**
+1. Continuous volume rules reached PR-AUC `0.001021` (`0.959x` prevalence) on validation.
+2. Recall lift was `0.925x` at 0.1% alerts and `0.555x` at 0.5% alerts, both below random.
+3. **Volume rules carry no signal here, so they are not a bar.**
+
+## 4. Scale & Verification
+- **1M-row timing:** `run_scorer(RulesScorer(100.0, 100.0), transactions)` scored and contract-validated 1,000,000 generated rows in `29.427` seconds. The input used one-second timestamps and 1,000 reusable account identifiers; input construction was outside the timed interval.
+- **Real split timing:** Loading and splitting took `30.468` seconds; evaluating the 3,047,216-row train split and 1,015,565-row validation split took `833.499` seconds. The evaluation included the continuous rules scorer and two-column model; test rows were not evaluated.
+- **Tests:** `pytest -q` passed; `ruff check .` passed; `ruff format --check .` passed.
+- **Focused cases:** Per-split metrics and lifts, continuous rules scoring on validation, zero-positive serialization, expanded JSON output, graded rule scores, and the zero-threshold fallback.
+
+## 5. Known Limitations & Handoff
+- **Performance decision:** Revisit vectorization in W2-T1 only if real-data feature or scoring times get in the way of the workflow.
+- **Test split:** Remains sealed and was not scored.

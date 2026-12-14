@@ -79,6 +79,12 @@ def _transaction_counts_24h(validated: pd.DataFrame, account_column: str) -> lis
     return ordered["_count"].astype(float).tolist()
 
 
+def _normalized_count(count: float, threshold: float) -> float:
+    if threshold == 0.0:
+        return 0.0 if count == 0.0 else 1.0
+    return min(count / threshold, 1.0)
+
+
 class RulesScorer:
     metadata = ScorerMetadata(name="rules_baseline", version="1.0.0")
 
@@ -96,9 +102,10 @@ class RulesScorer:
         for row_index, (sender_count, receiver_count) in enumerate(
             zip(sender_counts, receiver_counts, strict=True)
         ):
-            sender_hit = sender_count >= self.sender_threshold
-            receiver_hit = receiver_count >= self.receiver_threshold
-            score = (0.5 if sender_hit else 0.0) + (0.5 if receiver_hit else 0.0)
+            score = (
+                _normalized_count(sender_count, self.sender_threshold)
+                + _normalized_count(receiver_count, self.receiver_threshold)
+            ) / 2.0
             scored.append(ScoredTransaction(row_index=row_index, score=score))
         return scored
 

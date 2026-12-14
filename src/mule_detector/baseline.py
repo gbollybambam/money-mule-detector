@@ -89,14 +89,18 @@ def _rules_transactions(transactions: pd.DataFrame) -> pd.DataFrame:
 
 
 def _metric_summary(labels: list[int], scores: list[float]) -> MetricSummary:
+    prevalence = sum(labels) / len(labels)
+    average_precision = pr_auc(labels, scores)
+    recall_0_1_percent = recall_at_alert_rate(labels, scores, ALERT_RATE_0_1_PERCENT)
+    recall_0_5_percent = recall_at_alert_rate(labels, scores, ALERT_RATE_0_5_PERCENT)
     return {
-        "pr_auc": pr_auc(labels, scores),
-        "recall_at_0_1_percent_alert_rate": recall_at_alert_rate(
-            labels, scores, ALERT_RATE_0_1_PERCENT
-        ),
-        "recall_at_0_5_percent_alert_rate": recall_at_alert_rate(
-            labels, scores, ALERT_RATE_0_5_PERCENT
-        ),
+        "prevalence": prevalence,
+        "pr_auc": average_precision,
+        "pr_auc_lift": average_precision / prevalence if prevalence > 0 else math.nan,
+        "recall_at_0_1_percent_alert_rate": recall_0_1_percent,
+        "recall_at_0_1_percent_alert_rate_lift": recall_0_1_percent / ALERT_RATE_0_1_PERCENT,
+        "recall_at_0_5_percent_alert_rate": recall_0_5_percent,
+        "recall_at_0_5_percent_alert_rate_lift": recall_0_5_percent / ALERT_RATE_0_5_PERCENT,
     }
 
 
