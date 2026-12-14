@@ -12,7 +12,7 @@ Detailed task lists are written one week at a time (Week 1 is in docs/WEEK1.md).
 
 ## Week 2: Features and model (Experiment A, IBM data)
 - Have at the end: time-window features, a gradient boosting scorer, a report comparing it to the rules baseline. The test split is run once, at the end.
-- Gate: the model must beat the rules baseline on validation. If it does not, diagnose before moving on.
+- Gate: the model must beat the two-column floor AND the window features must add real lift over it (ablation, 3 seeds). The Week 1 rules baseline scored at random level, so it is not a bar. If features do not help, do not run the test split. Diagnose first.
 - Hard part: computing features on 5M rows. Using the same feature code for training and live scoring.
 - Tag: v0.2.0
 
@@ -71,5 +71,5 @@ Never cut: honest metrics, the leakage and idempotency tests, the README limits.
 - Keep sending applications the whole time. Do not wait for Week 10.
 
 ## Progress
-- [x] Week 1   - [ ] Week 2   - [ ] Week 3   - [ ] Week 4   - [ ] Week 5
+- [ x ] Week 1   - [ ] Week 2   - [ ] Week 3   - [ ] Week 4   - [ ] Week 5
 - [ ] Week 6   - [ ] Week 7   - [ ] Week 8   - [ ] Week 9   - [ ] Week 10

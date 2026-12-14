@@ -80,7 +80,26 @@ def test_rule_fires_when_count_equals_threshold():
     assert scored[-1].score == 0.5
 
 
-def test_rules_score_sums_rule_hits():
+def test_rules_scorer_returns_continuous_normalized_scores():
+    base = pd.Timestamp("2024-01-01")
+    transactions = _transactions(
+        [
+            {
+                "timestamp": base + pd.Timedelta(hours=hour),
+                "sender_account": "A",
+                "receiver_account": f"X{hour}",
+            }
+            for hour in range(4)
+        ]
+    )
+    scorer = RulesScorer(sender_threshold=4.0, receiver_threshold=99.0)
+
+    scored = scorer.score(transactions)
+
+    assert [item.score for item in scored] == [0.0, 0.125, 0.25, 0.375]
+
+
+def test_rules_scorer_handles_zero_thresholds():
     transactions = _transactions(
         [
             {
@@ -95,14 +114,12 @@ def test_rules_score_sums_rule_hits():
             },
         ]
     )
+    scorer = RulesScorer(sender_threshold=0.0, receiver_threshold=0.0)
 
-    neither = RulesScorer(sender_threshold=2.0, receiver_threshold=2.0).score(transactions)
-    sender_only = RulesScorer(sender_threshold=1.0, receiver_threshold=2.0).score(transactions)
-    both = RulesScorer(sender_threshold=1.0, receiver_threshold=1.0).score(transactions)
+    scored = scorer.score(transactions)
 
-    assert neither[-1].score == 0.0
-    assert sender_only[-1].score == 0.5
-    assert both[-1].score == 1.0
+    assert scored[0].score == 0.0
+    assert scored[1].score == 1.0
 
 
 def test_future_invariance_adding_later_rows_does_not_change_earlier_counts():

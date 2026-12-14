@@ -2,26 +2,42 @@
   "models": {
     "rules_baseline": {
       "train": {
-        "pr_auc": 0.0008605118484629547,
+        "prevalence": 0.0007544591522228815,
+        "pr_auc": 0.0009123312463009184,
+        "pr_auc_lift": 1.209252010016572,
         "recall_at_0_1_percent_alert_rate": 0.0017398869073510222,
-        "recall_at_0_5_percent_alert_rate": 0.010004349717268378
+        "recall_at_0_1_percent_alert_rate_lift": 1.7398869073510221,
+        "recall_at_0_5_percent_alert_rate": 0.0117442366246194,
+        "recall_at_0_5_percent_alert_rate_lift": 2.34884732492388
       },
       "validation": {
-        "pr_auc": 0.0010873722046870755,
+        "prevalence": 0.0010644321141433585,
+        "pr_auc": 0.0010211716596355087,
+        "pr_auc_lift": 0.9593581836426786,
         "recall_at_0_1_percent_alert_rate": 0.0009250693802035153,
-        "recall_at_0_5_percent_alert_rate": 0.0027752081406105457
+        "recall_at_0_1_percent_alert_rate_lift": 0.9250693802035153,
+        "recall_at_0_5_percent_alert_rate": 0.0027752081406105457,
+        "recall_at_0_5_percent_alert_rate_lift": 0.5550416281221091
       }
     },
     "two_column_model": {
       "train": {
+        "prevalence": 0.0007544591522228815,
         "pr_auc": 0.013364777872510381,
+        "pr_auc_lift": 17.714382326907174,
         "recall_at_0_1_percent_alert_rate": 0.030448020878642887,
-        "recall_at_0_5_percent_alert_rate": 0.13571117877337974
+        "recall_at_0_1_percent_alert_rate_lift": 30.448020878642886,
+        "recall_at_0_5_percent_alert_rate": 0.13571117877337974,
+        "recall_at_0_5_percent_alert_rate_lift": 27.142235754675948
       },
       "validation": {
+        "prevalence": 0.0010644321141433585,
         "pr_auc": 0.02345258367113461,
+        "pr_auc_lift": 22.032953872318057,
         "recall_at_0_1_percent_alert_rate": 0.04902867715078631,
-        "recall_at_0_5_percent_alert_rate": 0.18038852913968548
+        "recall_at_0_1_percent_alert_rate_lift": 49.02867715078631,
+        "recall_at_0_5_percent_alert_rate": 0.18038852913968548,
+        "recall_at_0_5_percent_alert_rate_lift": 36.077705827937095
       }
     }
   }
