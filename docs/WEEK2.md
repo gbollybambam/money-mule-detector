@@ -80,6 +80,20 @@ Decisions the agent must ask me about:
 - the tuning budget: at most 3 configurations compared on validation, all of them logged.
 Out of scope: heavy tuning, other model types.
 
+Engineering notes:
+- Decisions: `class_weight="balanced"`; native categorical handling for payment format and currency (unseen values treated as missing); `early_stopping=False`; seed 42; binary labels with 1 positive; average precision for validation selection; three configurations maximum.
+- Train: 3,047,216 rows (2,299 positive). Validation: 1,015,565 rows (1,081 positive). The time split kept timestamp ties together.
+- Validation results:
+
+  | Configuration | `max_iter` | `learning_rate` | `max_leaf_nodes` | `min_samples_leaf` | `l2_regularization` | Validation average precision |
+  | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+  | 1 | 100 | 0.1 | 31 | 20 | 0.0 | 0.041416 |
+  | 2 | 150 | 0.05 | 31 | 50 | 1.0 | 0.041071 |
+  | 3 (selected) | 200 | 0.05 | 63 | 100 | 5.0 | 0.043174 |
+
+- Tuning took 367.2 seconds; total run wall time was 397.9 seconds; peak process RSS was 1.158 GiB. Full settings and metrics are in `results/w2_t3_hgb_tuning.json`.
+- No test features, labels, or predictions were loaded or evaluated. The CSV's timestamp column was scanned across the file to locate the tie-safe time boundary because the source rows are not timestamp-sorted; model inputs and cached features were restricted to train and validation.
+
 ### W2-T4: The ablation report (review tier T2, about 2.5 h)
 Goal: compare the two-column model with the two-column plus features model on validation.
 Why: this answers the honest question: do the window features add anything beyond the shortcut columns?
