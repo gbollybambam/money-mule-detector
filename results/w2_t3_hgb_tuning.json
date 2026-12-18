@@ -1,0 +1,40 @@
+{
+  "class_weight": "balanced",
+  "configurations": [
+    {
+      "parameters": {
+        "l2_regularization": 0.0,
+        "learning_rate": 0.1,
+        "max_iter": 100,
+        "max_leaf_nodes": 31,
+        "min_samples_leaf": 20
+      },
+      "validation_average_precision": 0.04141638057695297
+    },
+    {
+      "parameters": {
+        "l2_regularization": 1.0,
+        "learning_rate": 0.05,
+        "max_iter": 150,
+        "max_leaf_nodes": 31,
+        "min_samples_leaf": 50
+      },
+      "validation_average_precision": 0.041070848410141636
+    },
+    {
+      "parameters": {
+        "l2_regularization": 5.0,
+        "learning_rate": 0.05,
+        "max_iter": 200,
+        "max_leaf_nodes": 63,
+        "min_samples_leaf": 100
+      },
+      "validation_average_precision": 0.043173747038042394
+    }
+  ],
+  "early_stopping": false,
+  "model": "HistGradientBoostingClassifier",
+  "random_state": 42,
+  "selected_configuration_index": 2,
+  "selection_metric": "average_precision"
+}
