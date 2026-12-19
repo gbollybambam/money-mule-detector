@@ -154,31 +154,13 @@
 - **Why:** Finishing a smaller, rock-solid core in 7 weeks (rules, graph/context features, gradient boosting, FastAPI + Postgres endpoints, tests, and a clean dashboard) gives me a working, deployed portfolio project sooner without burning out or stalling on nice-to-haves.
 - **Week 2 Checkpoint:** At the end of Week 2, if the feature-based model does not beat my Week 1 rules baseline on validation `PR-AUC`, cut complex graph ambitions and double down on strong tabular/window features and clean API/decision engineering.
 
-## D16: Gate override and the spent test split
-- **Question:** The W2-T4 gate said not to run the test split. It was run for the two-column model. What does that change?
-- **Options:** (A) record it, and treat the test split as spent for Experiment A; (B) hide it; (C) re-run after tuning.
-- **Choice:** A. Experiment A reports one test result for the two-column model. Any later Experiment A model has no clean test. New claims need a new holdout.
-- **Why:** The override cannot be undone. Honest records are worth more than a clean-looking history.
-- **Lesson:** If I want to override a gate, I write the reason in DECISIONS.md before I run anything.
-- **Date:** 2026-12-19
-
-## D17: Outcome of Week 2 and the next step
-- **Question:** Window volume features did not help. What do we do?
-- **Options:** (A) Diagnose first (T6), then build the product (decision engine and API) with the gradient boosting scorer as the default. Run a time-boxed structural-features experiment later, only if time allows; (B) Spend 1 to 2 more weeks on graph features now (distinct counterparties, cycles); (C) Drop the graph claim now and reframe the project around the decision API.
-- **Choice:** A. Diagnose first (T6), then build the product (decision engine and API) with the gradient boosting scorer as the default. Run a time-boxed structural-features experiment later, only if time allows.
-- **Why:** The API and decision engine work with any scorer, so product work is not blocked by model strength. A working API is visible early. The graph claim stays untested, not disproven.
-- **What would change my mind:** T6 shows a bug that makes the features unfair. Then I fix it first.
-- **Date:** 2026-12-19
-
-## Decision drafts (edit before saving; these are proposals)
-
 ### D16: Gate override and the spent test split
 - Question: The W2-T4 gate said not to run the test split. It was run for the two-column model. What does that change?
 - Options: (A) record it, and treat the test split as spent for Experiment A; (B) hide it; (C) re-run after tuning.
 - Choice: A. Experiment A reports one test result for the two-column model. Any later Experiment A model has no clean test. New claims need a new holdout.
 - Why: the override cannot be undone. Honest records are worth more than a clean-looking history.
 - Lesson: if I want to override a gate, I write the reason in DECISIONS.md before I run anything.
-- Date:
+- Date: 2026-12-19
 
 ### D17: Outcome of Week 2 and the next step
 - Question: Window volume features did not help. What do we do?
@@ -186,7 +168,7 @@
 - Why: I want the product built first. The experiment must test my planned features, not substitutes.
 - Consequence: Until that phase is done, the README does not claim that graph features improve detection. Weeks 4 to 6 build the live feature path so a new feature set is a new feature_schema_version, not a rewrite. [confirm]
 - What would change my mind: W2-T6 finds a bug that makes the v1 features unfair. Then I fix that first.
-- Date:
+- Date: 2026-12-19
 
 ## Deviation: W2-T2 feature set
 - Planned (D9 rung 2, Day 3 feature table): in_out_degree_ratio_24h, unique_counterparties_24h, two_hop_density_24h, short_cycle_count_24h, local_pagerank_24h, plus device and identity signals.
@@ -194,10 +176,6 @@
 - Who changed it: the advisor chat (Claude). It wrote W2-T2 with structural features out of scope, and called the volume features "graph and window" features. It was not flagged as a deviation from D9.
 - Effect: Week 2 tested volume features. It says nothing about graph structure.
 - Status: the planned experiment is restored as the final roadmap phase (D17).
-
-## Tag message for v0.2.0 (suggestion)
-v0.2.0: Experiment A closed. Two-column model: test PR-AUC 0.040, about 22x random. Window volume features did not improve validation.
-
 
 ## F1: Currency is a strong shortcut (2026-12-19)
 - Finding: Seed 42, validation AP. amount+format 0.0240. Plus payment_currency 0.0529. Currency plus six volume features 0.0432. Six features without currency 0.0201.
