@@ -15,6 +15,10 @@ STOP and ask me before you decide anything that changes:
 Use this format and wait for my answer:
 `Decision needed: A) ... B) ...`
 
+## No substitutions
+Never replace something I planned (anything in research/DECISIONS.md, docs/ROADMAP.md, the task, or a feature list) with a simpler, cheaper or approximate version.
+If the planned version looks too slow, too big or impossible, STOP and report: what was planned, the problem (with a measurement), the options, and your recommendation. Wait for my answer.
+
 ## Necessary only (no over-engineering)
 - Do exactly the task's "Done when". Nothing more.
 - No unrequested options, flags, classes, config files, or abstractions for a single use.
