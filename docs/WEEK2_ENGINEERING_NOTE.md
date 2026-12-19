@@ -46,18 +46,45 @@ The rules rows below use the continuous count score. Lift values are ratios to t
 - **Tests:** `pytest -q` passed; `ruff check .` passed; `ruff format --check .` passed.
 - **Focused cases:** Per-split metrics and lifts, continuous rules scoring on validation, zero-positive serialization, expanded JSON output, graded rule scores, and the zero-threshold fallback.
 
-## 5. W2-T4 Validation Ablation
+## 5. W2-T3 Gradient Boosting Scorer
+- **Model, tests & tuning log:** [`src/mule_detector/scorer.py`](../src/mule_detector/scorer.py), [`tests/test_scorer.py`](../tests/test_scorer.py), and [`results/w2_t3_hgb_tuning.json`](../results/w2_t3_hgb_tuning.json).
+- **Settings:** `HistGradientBoostingClassifier`, native categorical handling for payment format and currency, unseen values treated as missing, `class_weight="balanced"`, `early_stopping=False`, random seed `42`, and binary labels with `1` positive. Candidates were selected by validation average precision.
+- **Train and validation:** 3,047,216 train rows (2,299 positive) and 1,015,565 validation rows (1,081 positive). The 60/20 boundary kept timestamp ties together.
+- **Validation tuning:**
+
+  | Configuration | `max_iter` | `learning_rate` | `max_leaf_nodes` | `min_samples_leaf` | `l2_regularization` | Validation average precision |
+  | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+  | 1 | 100 | 0.1 | 31 | 20 | 0.0 | `0.041416` |
+  | 2 | 150 | 0.05 | 31 | 50 | 1.0 | `0.041071` |
+  | 3 (highest validation AP) | 200 | 0.05 | 63 | 100 | 5.0 | `0.043174` |
+
+- **Runtime and memory:** Tuning took `367.204` seconds; total run wall time was `397.933` seconds. Peak process RSS was `1.158 GiB`.
+- **Data boundary:** Reused the v1 feature cache, matching its version and row count. The CSV timestamp column was scanned across the file to locate the tie-safe time boundary because source rows are not timestamp-sorted. Test features, labels, and predictions were not loaded or evaluated; the full cache input signature was not recomputed.
+- **Verification:** `pytest -q`, `ruff check .`, and `ruff format --check .` passed.
+
+## 6. W2-T4 Validation Ablation
 - **Code, tests & report:** [`src/mule_detector/ablation.py`](../src/mule_detector/ablation.py), [`tests/test_ablation.py`](../tests/test_ablation.py), and [`results/w2_t4_ablation_report.md`](../results/w2_t4_ablation_report.md). The report contains all required per-seed metrics, lifts, paired gains, recall guard, and permutation-importance summaries.
 - **Comparison:** The two-column model uses `amount_paid` and `payment_format`; the augmented model adds all six `FEATURE_COLUMNS`. Both used frozen W2-T3 configuration 2, balanced class weights, early stopping disabled, and seeds 42, 43, and 44. Permutation importance used validation PR-AUC and five repeats per feature and seed.
+- **Per-seed validation metrics:**
+
+  | Model | Seed | Prevalence | PR-AUC | PR-AUC lift | Recall @ 0.1% | Recall lift | Recall @ 0.5% | Recall lift |
+  | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+  | Two-column | 42 | `0.001064` | `0.024018` | `22.564577` | `0.043478` | `43.478261` | `0.199815` | `39.962997` |
+  | Two-column | 43 | `0.001064` | `0.023807` | `22.366353` | `0.045328` | `45.328400` | `0.191489` | `38.297872` |
+  | Two-column | 44 | `0.001064` | `0.023338` | `21.925591` | `0.040703` | `40.703053` | `0.193340` | `38.667900` |
+  | Two-column plus features | 42 | `0.001064` | `0.020092` | `18.875548` | `0.037003` | `37.002775` | `0.164662` | `32.932470` |
+  | Two-column plus features | 43 | `0.001064` | `0.020274` | `19.047132` | `0.037003` | `37.002775` | `0.155412` | `31.082331` |
+  | Two-column plus features | 44 | `0.001064` | `0.020860` | `19.597360` | `0.030527` | `30.527290` | `0.172988` | `34.597595` |
 - **Validation PR-AUC:** Two-column scores for seeds 42/43/44 were `0.024018`, `0.023807`, and `0.023338`. Adding features gave `0.020092`, `0.020274`, and `0.020860`; paired gains were `-0.003927`, `-0.003533`, and `-0.002478`.
+- **Alert selection:** Alert counts used the ceiling of the target rate times validation rows; cutoff ties were broken by stable validation row order.
 - **Noise and recall guard:** Mean paired PR-AUC gain was `-0.003313`, versus a larger within-model seed range of `0.000768`. Gains were negative for all three seeds. Mean recall also declined at both alert budgets, so the recall guard failed.
 - **Permutation importance:** Mean validation PR-AUC drops across seeds were `0.000617` (sender count 1h), `0.000702` (sender count 24h), `0.001292` (receiver count 1h), `-0.000088` (receiver count 24h), `0.000866` (receiver pass-through ratio 2h), and `0.001038` (sender seconds since previous). The report gives each feature's range and standard deviation.
-- **Conclusion and gate:** The six added features do not clearly help beyond the two shortcut columns on validation. Do not run W2-T5 or score the test split without reviewing this result with the advisor.
+- **Conclusion and gate:** The six added features do not clearly help beyond the two shortcut columns on validation, so the W2-T4 gate initially withheld test evaluation. The owner later overrode that gate for the two-column model only; the one-shot result is in [`results/w2_t5_test_report.md`](../results/w2_t5_test_report.md). The augmented model remains unevaluated on the test split.
 - **Runtime and memory:** Total wall-clock time was `2,611.19` seconds (`43m 31s`), including `42.085` seconds of data preparation and `2,569.105` seconds for fitting and permutation importance. Peak process working set was `1,634,566,144` bytes (about `1.52 GiB`).
 - **Cache and split boundary:** Reused `.cache/features/features_v1_all_rows_f2eab7adb1234567.npz`, reading only the chronological train/validation prefix (`4,062,781` of `5,078,345` feature rows). Cache version and row count matched; its full input signature was not recomputed, to avoid reading test-row inputs. The CSV timestamp column was scanned to establish the time split; test labels, predictors, and cached test features were not loaded or scored.
 - **Resume checkpoint:** `.cache/w2_t4_ablation_checkpoint.json` stores completed model metrics and per-feature permutation results atomically. It is marked complete after all seeds/features finish; no model objects are serialized.
 - **Verification:** `pytest -q`, focused Ruff checks, and `git diff --check` passed. Tests used synthetic fixtures; no test-split evaluation was run.
 
-## 6. Known Limitations & Handoff
+## 7. Known Limitations & Handoff
 - **Performance decision:** Revisit vectorization in W2-T1 only if real-data feature or scoring times get in the way of the workflow.
-- **Test split:** Remains sealed and was not scored.
+- **Test split:** The two-column model was evaluated once using seeds 42, 43, and 44; the augmented model was not evaluated. See [`results/w2_t5_test_report.md`](../results/w2_t5_test_report.md) for all test metrics and target misses.
