@@ -153,3 +153,41 @@
 - **Decision:** **Option B (7 weeks at 10–15 hours/week with strict cuts).**
 - **Why:** Finishing a smaller, rock-solid core in 7 weeks (rules, graph/context features, gradient boosting, FastAPI + Postgres endpoints, tests, and a clean dashboard) gives me a working, deployed portfolio project sooner without burning out or stalling on nice-to-haves.
 - **Week 2 Checkpoint:** At the end of Week 2, if the feature-based model does not beat my Week 1 rules baseline on validation `PR-AUC`, cut complex graph ambitions and double down on strong tabular/window features and clean API/decision engineering.
+
+### D16: Gate override and the spent test split
+- Question: The W2-T4 gate said not to run the test split. It was run for the two-column model. What does that change?
+- Options: (A) record it, and treat the test split as spent for Experiment A; (B) hide it; (C) re-run after tuning.
+- Choice: A. Experiment A reports one test result for the two-column model. Any later Experiment A model has no clean test. New claims need a new holdout.
+- Why: the override cannot be undone. Honest records are worth more than a clean-looking history.
+- Lesson: if I want to override a gate, I write the reason in DECISIONS.md before I run anything.
+- Date: 2026-12-19
+
+### D17: Outcome of Week 2 and the next step
+- Question: Window volume features did not help. What do we do?
+- Choice (decided by me): Keep the roadmap order (Weeks 3 to 10) as it is. Run the structural graph feature experiment as the LAST phase, after everything else on the roadmap is built.
+- Why: I want the product built first. The experiment must test my planned features, not substitutes.
+- Consequence: Until that phase is done, the README does not claim that graph features improve detection. Weeks 4 to 6 build the live feature path so a new feature set is a new feature_schema_version, not a rewrite. [confirm]
+- What would change my mind: W2-T6 finds a bug that makes the v1 features unfair. Then I fix that first.
+- Date: 2026-12-19
+
+## Deviation: W2-T2 feature set
+- Planned (D9 rung 2, Day 3 feature table): in_out_degree_ratio_24h, unique_counterparties_24h, two_hop_density_24h, short_cycle_count_24h, local_pagerank_24h, plus device and identity signals.
+- Delivered: six volume and timing features: sender_count_1h, sender_count_24h, receiver_count_1h, receiver_count_24h, receiver_pass_through_ratio_2h, sender_seconds_since_previous.
+- Who changed it: the advisor chat (Claude). It wrote W2-T2 with structural features out of scope, and called the volume features "graph and window" features. It was not flagged as a deviation from D9.
+- Effect: Week 2 tested volume features. It says nothing about graph structure.
+- Status: the planned experiment is restored as the final roadmap phase (D17).
+
+## F1: Currency is a strong shortcut (2026-12-19)
+- Finding: Seed 42, validation AP. amount+format 0.0240. Plus payment_currency 0.0529. Currency plus six volume features 0.0432. Six features without currency 0.0201.
+- Meaning: the real cheap floor is amount + format + currency. The volume features lowered it. One seed only.
+- The locked PR-AUC target (0.025) was set against the weaker floor. I do not edit it. It is no longer a meaningful bar.
+
+## F2: Late-data tail in the IBM file (2026-12-19)
+- Finding: after about day 10.6 the file has 864 rows (bins 7 to 10). 510 are laundering (58% to 67%).
+- Meaning: the test split contains this tail. It holds about 28% of the test positives. [hypothesis: normal activity stops and laundering continues; check timestamps and the patterns file]
+- Rule: report results with and without the tail, and by time regime.
+
+## F3: Warm-up (2026-12-19)
+- Finding: 36.6% of train rows are in the first 24 hours. Positive share there: 0.029%.
+- Meaning: truncated windows can teach "low counts mean normal".
+- Rule: decide warm-up handling before the structural experiment (drop those rows from training, or flag them).

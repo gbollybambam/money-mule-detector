@@ -98,5 +98,46 @@ Why: the test split is the only honest estimate. One look, no retries.
 Done when: the final model and its settings are committed before the run; the test is run once; the numbers are compared with the locked targets, including any miss; tag v0.2.0.
 Out of scope: any change after seeing the test result.
 
-## Open items (do not block Week 2)
-Date span of the full file. Naming: step_up. D15: plan length.
+
+# Week 2 closeout: diagnose, record, decide
+
+## Context (read this first, human or agent)
+Correction: W2-T2 replaced the structural features planned in D9 with volume and timing features. This was the advisor's scoping. It was not flagged as a deviation from D9. See the deviation entry below.
+
+Week 2 results so far:
+- Window features HURT on validation. Mean PR-AUC: two columns 0.0237, two columns plus six features 0.0204. All 3 seeds were negative.
+- The W2-T4 gate said: if features do not clearly help, do not run the test split. The gate was overridden for the two-column model. The test split was run once (3 seeds). It is now spent for Experiment A.
+- Test PR-AUC was 0.040 to 0.041. This beats the locked 0.025 only because the share of laundering rows rose (train 0.075%, validation 0.106%, test 0.177%). The lift over random was 22 to 23x, the same as validation (22x).
+- Recall targets were missed: 3.3% to 4.0% at 0.1% alerts (target 5.5%), and 18.5% to 19.1% at 0.5% alerts (target 20%). Those targets were set for the feature model, not for the two-column floor.
+- Unexplained: W2-T3 reported validation average precision 0.0432 for the selected config. W2-T4 gave 0.020 to 0.024 for models with the same config. W2-T3 used native categorical handling for payment format AND currency. W2-T4 used only amount_paid and payment_format (plus features). The inputs may differ.
+
+What this does NOT show: that graph structure fails. Our features are volume and timing counts. Distinct counterparties, cycles and multi-hop patterns are untested.
+
+Do not run anything on the test split in this closeout. No new features. No tuning.
+
+## Tasks (one issue, one branch, one PR; review tier T2; time-box 4 h total)
+
+### W2-T6a: Reconcile the numbers (about 1 h)
+Goal: explain why the same config gave 0.0432 in W2-T3 and 0.020 to 0.024 in W2-T4.
+Done when: a small table lists, for each reported model: input columns, config, seed, validation average precision. The cause is written in 2 lines.
+If the cause is the currency columns: run ONE extra validation-only model (amount_paid, payment_format, currency columns, no window features, seed 42) and add its row. Ask me before running it.
+
+### W2-T6b: Check the data span and the warm-up effect (about 1 h)
+Goal: learn whether the first 24 hours of data bias the window features.
+Why: for rows in the first 24 hours, the 24-hour windows are cut short. The features read low for a reason unrelated to fraud.
+Done when: written down are the first and last timestamp of the full file, the number of days, the share of TRAIN rows in the first 24 hours, and the share of positives among them.
+If that share is above 5%: ask me whether to run ONE validation-only rerun with those rows dropped from training (seed 42).
+
+### W2-T6c: Prevalence over time (about 0.5 h)
+Goal: show how the laundering share changes over time.
+Done when: prevalence is reported for 10 equal time bins across the full file. One sentence says what it means for the targets.
+Note: the test split was already evaluated, so reading its overall label rate here is fine. Do not score any model on it.
+
+### W2-T6d: Write the conclusion and record the decisions (about 1.5 h)
+Done when:
+- docs or results has a Week 2 conclusion of 10 lines or less: what we know, what we do not know;
+- the two decisions below are recorded in research/DECISIONS.md;
+- the pull request is merged;
+- v0.2.0 is tagged with an honest message.
+Out of scope: new features, tuning, test runs.
+

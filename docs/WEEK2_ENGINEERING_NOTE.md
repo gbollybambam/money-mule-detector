@@ -88,3 +88,59 @@ The rules rows below use the continuous count score. Lift values are ratios to t
 ## 7. Known Limitations & Handoff
 - **Performance decision:** Revisit vectorization in W2-T1 only if real-data feature or scoring times get in the way of the workflow.
 - **Test split:** The two-column model was evaluated once using seeds 42, 43, and 44; the augmented model was not evaluated. See [`results/w2_t5_test_report.md`](../results/w2_t5_test_report.md) for all test metrics and target misses.
+
+## 8. Week 2 Closeout (W2-T6)
+
+### W2-T6a: Validation reconciliation
+
+All rows use configuration index 2: `max_iter=200`, `learning_rate=0.05`, `max_leaf_nodes=63`, `min_samples_leaf=100`, `l2_regularization=5.0`, `class_weight=balanced`, `early_stopping=False`.
+
+| Run | Exact input columns | Seed | Validation average precision |
+| --- | --- | ---: | ---: |
+| W2-T3 | `amount_paid`, `payment_format`, `payment_currency`, `sender_count_1h`, `sender_count_24h`, `receiver_count_1h`, `receiver_count_24h`, `receiver_pass_through_ratio_2h`, `sender_seconds_since_previous` | 42 | 0.043173747 |
+| W2-T4 two-column | `amount_paid`, `payment_format` | 42 | 0.024018 |
+| W2-T4 two-column | `amount_paid`, `payment_format` | 43 | 0.023807 |
+| W2-T4 two-column | `amount_paid`, `payment_format` | 44 | 0.023338 |
+| W2-T4 augmented | `amount_paid`, `payment_format`, `sender_count_1h`, `sender_count_24h`, `receiver_count_1h`, `receiver_count_24h`, `receiver_pass_through_ratio_2h`, `sender_seconds_since_previous` | 42 | 0.020092 |
+| W2-T4 augmented | `amount_paid`, `payment_format`, `sender_count_1h`, `sender_count_24h`, `receiver_count_1h`, `receiver_count_24h`, `receiver_pass_through_ratio_2h`, `sender_seconds_since_previous` | 43 | 0.020274 |
+| W2-T4 augmented | `amount_paid`, `payment_format`, `sender_count_1h`, `sender_count_24h`, `receiver_count_1h`, `receiver_count_24h`, `receiver_pass_through_ratio_2h`, `sender_seconds_since_previous` | 44 | 0.020860 |
+| W2-T6a currency-only | `amount_paid`, `payment_format`, `payment_currency` | 42 | 0.052891963 |
+
+Currency is a strong likely contributor: adding only `payment_currency` to W2-T4's seed-42 two-column inputs raises validation AP from 0.024018 to 0.052892, above W2-T3's 0.043174.
+This isolates currency under this configuration and seed, but does not establish its interaction with the six window features or generalize the effect across seeds.
+
+### W2-T6b: Timestamp span and warm-up
+
+- Full-file timestamps: 2022-09-01 00:00:00 through 2022-09-18 16:18:00 (17.6792 days).
+- First 24 hours contain 1,114,921 of 3,047,216 TRAIN rows (36.59%); 322 are positive, a 0.0289% positive share.
+- The positive share is below 5%; no warm-up-row training rerun was triggered. The early rows still have truncated prior windows.
+
+### W2-T6c: Full-file prevalence by equal-time bin
+
+Overall label prevalence is 0.1019%.
+
+| Equal-time bin | Rows | Positive labels | Prevalence |
+| ---: | ---: | ---: | ---: |
+| 1 | 1,698,563 | 646 | 0.0380% |
+| 2 | 495,808 | 693 | 0.1398% |
+| 3 | 729,551 | 783 | 0.1073% |
+| 4 | 855,992 | 926 | 0.1082% |
+| 5 | 987,489 | 960 | 0.0972% |
+| 6 | 310,078 | 659 | 0.2125% |
+| 7 | 490 | 290 | 59.1837% |
+| 8 | 251 | 145 | 57.7689% |
+| 9 | 87 | 51 | 58.6207% |
+| 10 | 36 | 24 | 66.6667% |
+
+Prevalence is highly nonstationary; the locked PR-AUC target of 0.025 is about 24.5 times full-file prevalence, but this aggregate target does not represent every time regime equally.
+
+### W2-T6d: Week 2 conclusion
+
+- Known: validation AP changes sharply with input columns; the seed-42 currency-only run scored 0.052892, while W2-T3 scored 0.043174 and W2-T4 scored 0.020092–0.024018.
+- Currency is a strong contributor in this comparison, but its interaction with window features and cross-seed stability remain unknown.
+- W2-T4's six volume/timing features did not improve validation AP over its two-column model.
+- The first 24 hours are 36.59% of TRAIN but only 0.0289% positive; truncated history remains a warm-up caveat, not evidence that early rows are positive-heavy.
+- Full-file prevalence shifts from about 0.04–0.21% in bins 1–6 to about 58–67% in bins 7–10, so the locked PR-AUC target does not imply uniform difficulty over time.
+- W2-T5's test result is spent for Experiment A: the two-column model was evaluated once; no test result exists for the augmented or currency-only model.
+- W2-T2 tested volume/timing proxies, not the D1/D9 structural graph features; those remain untested, not disproven, and may receive a later time-boxed experiment.
+- No new features, model tuning, or test-split scoring were done for this closeout.
